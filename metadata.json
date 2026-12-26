@@ -1,0 +1,6 @@
+{
+  "name": "Kaffy Foodz & Spices",
+  "description": "Authentic Ghanaian Shito, artisanal spice blends, and pantry staples with WhatsApp-first ordering and sales management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
