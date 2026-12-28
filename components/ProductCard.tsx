@@ -1,8 +1,7 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
-import { ShoppingBag } from 'lucide-react';
+import { Plus, Check } from 'lucide-react';
 import { formatGhs, getEffectivePrice } from '@/lib/store-logic';
 import type { Product } from '@/lib/types';
 import { ProductArtwork } from './ProductArtwork';
@@ -13,83 +12,39 @@ interface ProductCardProps {
   categoryName?: string;
 }
 
-export function ProductCard({ product, categoryName }: ProductCardProps) {
-  const { addToBag } = useStore();
-  const effectivePrice = getEffectivePrice(product);
-  const hasDiscount =
-    typeof product.discountPrice === 'number' &&
-    product.discountPrice > 0 &&
-    product.discountPrice < product.price;
+export function ProductCard({ product }: ProductCardProps) {
+  const { addToBag, bag } = useStore();
+  const quantity = bag.find(item => item.productId === product.id)?.quantity ?? 0;
+  const price = getEffectivePrice(product);
+  const hasDiscount = price < product.price;
+  const href = '/product/' + product.slug;
 
   return (
-    <article className="group flex flex-col bg-white border border-[#E5E1D8] rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <Link
-        href={`/product/${product.slug}`}
-        className="block relative aspect-[4/3] w-full overflow-hidden border-b border-[#E5E1D8]"
-      >
-        <ProductArtwork
-          variant={product.visualVariant}
-          name={product.name}
-          weightLabel={product.weightLabel}
-          className="w-full h-full"
-        />
+    <article className="group min-w-0 flex flex-col overflow-hidden rounded-2xl border border-[#E1E8DF] bg-white transition-colors hover:border-[#A4B9A5]">
+      <Link href={href} aria-label={product.name} className="block relative aspect-[5/4] min-h-[122px] sm:aspect-[4/3] w-full overflow-hidden bg-[#F3F1E8]">
+        <ProductArtwork variant={product.visualVariant} name={product.name} weightLabel={product.weightLabel} compact className="h-full w-full" />
+        {!product.inStock && <span className="absolute left-2 top-2 rounded-md bg-white px-2 py-1 text-xs font-semibold text-[#8C3D2A]">Out of stock</span>}
       </Link>
-
-      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div>
-          {/* Unboxed metadata line per Zero-Pill Discipline */}
-          <p className="text-xs text-stone-500 flex items-center gap-1.5 flex-wrap">
-            <span>{categoryName || product.categorySlug}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono-tabular">{product.weightLabel}</span>
-            <span aria-hidden="true">·</span>
-            <span className={product.inStock ? 'text-emerald-800 font-medium' : 'text-[#B91C1C] font-medium'}>
-              {product.inStock ? 'In Stock' : 'Out of Stock'}
-            </span>
-          </p>
-
-          <Link href={`/product/${product.slug}`} className="block mt-1.5">
-            <h3 className="font-display text-lg font-semibold text-[#1C1917] group-hover:text-[#B91C1C] transition-colors">
-              {product.name}
-            </h3>
-          </Link>
-
-          <p className="mt-1.5 text-sm text-stone-600 line-clamp-2 leading-relaxed">
-            {product.description}
-          </p>
+      <div className="flex-1 flex flex-col p-3 sm:p-5 gap-2">
+        <Link href={href} className="block">
+          <h2 className="min-h-[2.5em] sm:min-h-0 text-sm sm:text-[1.05rem] font-bold leading-snug tracking-tight text-[#213A2D] group-hover:text-[#416D50]">{product.name}</h2>
+        </Link>
+        <div className="flex flex-wrap justify-between items-center gap-1 text-xs text-[#657166]">
+          <span>{product.weightLabel}</span>
+          <span aria-live="polite" className="text-[#28513C] font-semibold inline-flex items-center gap-1">
+            {quantity > 0 && <><Check className="w-3 h-3" aria-hidden="true" />{quantity} in bag</>}
+          </span>
         </div>
-
-        <div className="pt-3 border-t border-[#F1EFEA] flex items-center justify-between gap-3">
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-mono-tabular font-bold text-[#1C1917]">
-              {formatGhs(effectivePrice)}
-            </span>
-            {hasDiscount && (
-              <span className="text-xs font-mono-tabular text-stone-400 line-through">
-                {formatGhs(product.price)}
-              </span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            disabled={!product.inStock}
-            onClick={() => addToBag(product.id, 1, true)}
-            aria-label={
-              product.inStock
-                ? `Add ${product.name} to bag`
-                : `${product.name} is out of stock`
-            }
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              product.inStock
-                ? 'bg-[#1C1917] text-white hover:bg-[#B91C1C] cursor-pointer'
-                : 'bg-stone-200 text-stone-500 cursor-not-allowed'
-            }`}
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>{product.inStock ? 'Add to Bag' : 'Out of Stock'}</span>
-          </button>
+        <div className="flex items-baseline flex-wrap gap-x-2 gap-y-0.5 mt-auto pt-1.5">
+          <span className="text-[1.05rem] sm:text-xl font-extrabold text-[#213A2D]">{formatGhs(price)}</span>
+          {hasDiscount && <span className="text-xs sm:text-sm text-[#777E76] line-through">{formatGhs(product.price)}</span>}
         </div>
+        <button type="button" disabled={!product.inStock} onClick={() => addToBag(product.id, 1, false)}
+          aria-label={product.inStock ? 'Add ' + product.name + ' to bag' : product.name + ' is out of stock'}
+          className="mt-1 min-h-11 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#28513C] text-white text-[13px] sm:text-sm font-semibold transition-colors hover:bg-[#1D3D2D] disabled:bg-[#EDF0EB] disabled:text-[#657166] disabled:cursor-not-allowed cursor-pointer">
+          {product.inStock && <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />}
+          <span>{product.inStock ? 'Add to bag' : 'Unavailable'}</span>
+        </button>
       </div>
     </article>
   );

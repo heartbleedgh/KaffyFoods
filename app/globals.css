@@ -39,3 +39,20 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The storefront uses a restrained, readable sans-serif theme, while the
+   operations portal retains its existing typography. */
+.storefront h1,
+.storefront h2,
+.storefront h3,
+.storefront .font-display,
+.storefront .font-mono-tabular {
+  font-family: var(--font-sans);
+}
+.storefront :where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #28513C;
+  outline-offset: 3px;
+}
+.storefront input, .storefront select, .storefront textarea {
+  max-width: 100%;
+}

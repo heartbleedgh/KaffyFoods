@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { calculateBagTotals, formatGhs } from '@/lib/store-logic';
@@ -16,6 +16,33 @@ export function BagDrawer() {
     updateBagQuantity,
     removeFromBag,
   } = useStore();
+
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!isBagOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeButton.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsBagOpen(false);
+      if (event.key === 'Tab') {
+        const panel = closeButton.current?.closest('aside');
+        const focusables = panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled])');
+        if (!focusables?.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
+  }, [isBagOpen, setIsBagOpen]);
 
   if (!isBagOpen) return null;
 
@@ -40,42 +67,39 @@ export function BagDrawer() {
         onClick={() => setIsBagOpen(false)}
         aria-hidden="true"
       />
-      <aside className="w-full max-w-md bg-[#FAF9F6] h-full flex flex-col border-l border-[#E5E1D8] shadow-2xl">
-        <div className="px-6 py-4 border-b border-[#E5E1D8] flex items-center justify-between">
+      <aside className="w-full max-w-md bg-white h-dvh flex flex-col border-l border-[#E1E8DF] shadow-2xl">
+        <div className="px-4 sm:px-6 py-3 border-b border-[#E1E8DF] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-[#B91C1C]" />
-            <h2 className="font-display text-lg font-bold text-[#1C1917]">
-              Shopping Bag ({totals.itemCount})
+            <h2 className="font-display text-lg font-bold text-[#213A2D]">
+              Your bag ({totals.itemCount})
             </h2>
           </div>
           <button
             type="button"
             onClick={() => setIsBagOpen(false)}
-            aria-label="Close shopping bag"
-            className="p-2 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-[#F1EFEA] transition-colors cursor-pointer"
+            aria-label="Close shopping bag" ref={closeButton}
+            className="p-3 rounded-lg text-stone-500 hover:text-stone-900 hover:bg-[#E8EFE7] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-3 space-y-3">
           {totals.items.length === 0 ? (
             <div className="py-16 text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#F1EFEA] mx-auto flex items-center justify-center text-stone-500">
+              <div className="w-12 h-12 rounded-full bg-[#E8EFE7] mx-auto flex items-center justify-center text-stone-500">
                 <ShoppingBag className="w-6 h-6" />
               </div>
               <div className="space-y-1">
-                <p className="font-display text-lg font-semibold text-[#1C1917]">
+                <p className="font-display text-lg font-semibold text-[#213A2D]">
                   Your bag is empty
-                </p>
-                <p className="text-sm text-stone-500 max-w-xs mx-auto">
-                  Add Shito jars, spice blends, or pantry staples to get started.
                 </p>
               </div>
               <Link
                 href="/shop"
                 onClick={() => setIsBagOpen(false)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C1917] text-white text-sm font-semibold rounded-lg hover:bg-[#B91C1C] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#213A2D] text-white text-sm font-semibold rounded-lg hover:bg-[#28513C] transition-colors"
               >
                 Browse Products
                 <ArrowRight className="w-4 h-4" />
@@ -89,7 +113,7 @@ export function BagDrawer() {
                 </div>
               )}
 
-              <ul className="divide-y divide-[#E5E1D8]">
+              <ul className="divide-y divide-[#E1E8DF]">
                 {totals.items.map((item) => {
                   const prod = productLookup.get(item.productId);
                   if (!prod) return null;
@@ -98,7 +122,7 @@ export function BagDrawer() {
                       <Link
                         href={`/product/${prod.slug}`}
                         onClick={() => setIsBagOpen(false)}
-                        className="w-20 h-20 shrink-0 rounded-lg overflow-hidden border border-[#E5E1D8]"
+                        className="w-20 h-20 shrink-0 rounded-lg overflow-hidden border border-[#E1E8DF]"
                       >
                         <ProductArtwork
                           variant={prod.visualVariant}
@@ -112,7 +136,7 @@ export function BagDrawer() {
                           <Link
                             href={`/product/${prod.slug}`}
                             onClick={() => setIsBagOpen(false)}
-                            className="text-sm font-semibold text-[#1C1917] hover:text-[#B91C1C] truncate"
+                            className="text-sm font-semibold text-[#213A2D] hover:text-[#28513C] truncate"
                           >
                             {item.productName}
                           </Link>
@@ -120,7 +144,7 @@ export function BagDrawer() {
                             type="button"
                             onClick={() => removeFromBag(item.productId)}
                             aria-label={`Remove ${item.productName}`}
-                            className="p-1 text-stone-400 hover:text-[#B91C1C] transition-colors cursor-pointer"
+                            className="p-1 text-stone-400 hover:text-[#28513C] transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -129,28 +153,28 @@ export function BagDrawer() {
                           {item.weightLabel} · {formatGhs(item.unitPrice)} each
                         </p>
                         <div className="mt-3 flex items-center justify-between">
-                          <div className="inline-flex items-center border border-[#E5E1D8] rounded-lg bg-white">
+                          <div className="inline-flex items-center border border-[#E1E8DF] rounded-lg bg-white">
                             <button
                               type="button"
                               onClick={() => updateBagQuantity(item.productId, item.quantity - 1)}
                               aria-label={`Decrease quantity of ${item.productName}`}
-                              className="p-2 text-stone-600 hover:text-[#1C1917] cursor-pointer"
+                              className="p-2 text-stone-600 hover:text-[#213A2D] cursor-pointer"
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
-                            <span className="px-3 text-xs font-mono-tabular font-semibold text-[#1C1917]">
+                            <span className="px-3 text-xs font-mono-tabular font-semibold text-[#213A2D]">
                               {item.quantity}
                             </span>
                             <button
                               type="button"
                               onClick={() => updateBagQuantity(item.productId, item.quantity + 1)}
                               aria-label={`Increase quantity of ${item.productName}`}
-                              className="p-2 text-stone-600 hover:text-[#1C1917] cursor-pointer"
+                              className="p-2 text-stone-600 hover:text-[#213A2D] cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                          <span className="text-sm font-mono-tabular font-semibold text-[#1C1917]">
+                          <span className="text-sm font-mono-tabular font-semibold text-[#213A2D]">
                             {formatGhs(item.lineTotal)}
                           </span>
                         </div>
@@ -164,32 +188,26 @@ export function BagDrawer() {
         </div>
 
         {totals.items.length > 0 && (
-          <div className="p-6 border-t border-[#E5E1D8] bg-white space-y-4">
+          <div className="px-4 sm:px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E1E8DF] bg-white space-y-3">
             <div className="flex items-center justify-between text-sm">
               <span className="text-stone-600">Subtotal</span>
-              <span className="font-mono-tabular font-bold text-base text-[#1C1917]">
+              <span className="font-mono-tabular font-bold text-base text-[#213A2D]">
                 {formatGhs(totals.subtotal)}
               </span>
             </div>
-            {state.settings.freeDeliveryThresholdGhs && (
-              <p className="text-xs text-stone-500">
-                {totals.subtotal >= state.settings.freeDeliveryThresholdGhs
-                  ? 'Your order qualifies for free standard Accra delivery.'
-                  : `Add ${formatGhs(state.settings.freeDeliveryThresholdGhs - totals.subtotal)} more for free standard Accra delivery.`}
-              </p>
-            )}
+            <p className="text-xs text-stone-500">Delivery fee calculated at checkout.</p>
             <div className="grid grid-cols-2 gap-3">
               <Link
                 href="/bag"
                 onClick={() => setIsBagOpen(false)}
-                className="px-4 py-2.5 text-center text-sm font-semibold text-[#1C1917] border border-[#E5E1D8] rounded-lg hover:bg-[#F1EFEA] transition-colors whitespace-nowrap"
+                className="px-4 py-2.5 text-center text-sm font-semibold text-[#213A2D] border border-[#E1E8DF] rounded-lg hover:bg-[#E8EFE7] transition-colors whitespace-nowrap"
               >
                 View Bag
               </Link>
               <Link
                 href="/checkout"
                 onClick={() => setIsBagOpen(false)}
-                className="px-4 py-2.5 text-center text-sm font-semibold text-white bg-[#B91C1C] rounded-lg hover:bg-[#991B1B] transition-colors whitespace-nowrap"
+                className="px-4 py-2.5 text-center text-sm font-semibold text-white bg-[#28513C] rounded-lg hover:bg-[#1D3D2D] transition-colors whitespace-nowrap"
               >
                 Checkout
               </Link>

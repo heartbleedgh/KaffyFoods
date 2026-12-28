@@ -23,10 +23,10 @@ export function ProductArtwork({
   if (variant === 'shito-small' || variant === 'shito-medium' || variant === 'shito-large') {
     const sizeClasses = compact
       ? variant === 'shito-small'
-        ? 'w-[66px] sm:w-24 h-20 sm:h-28'
+        ? 'w-[66px] sm:w-24 h-20 sm:h-28 lg:w-28 lg:h-32'
         : variant === 'shito-medium'
-          ? 'w-[72px] sm:w-28 h-24 sm:h-36'
-          : 'w-[78px] sm:w-32 h-28 sm:h-40'
+          ? 'w-[72px] sm:w-28 h-24 sm:h-36 lg:w-32 lg:h-40'
+          : 'w-[78px] sm:w-32 h-28 sm:h-40 lg:w-36 lg:h-48'
       : variant === 'shito-small'
         ? 'w-28 h-32'
         : variant === 'shito-medium'
@@ -42,7 +42,7 @@ export function ProductArtwork({
 
     return (
       <div
-        className={`relative flex items-end justify-center bg-[#F3F0EA] ${compact ? 'p-1.5 sm:p-3' : 'p-6'} select-none overflow-hidden ${className}`}
+        className={`relative flex items-center justify-center bg-[#F3F1E8] ${compact ? 'p-1.5 sm:p-3' : 'p-6'} select-none overflow-hidden ${className}`}
         aria-label={`${name} packaging illustration`}
       >
         {/* Subtle studio pedestal shadow */}
@@ -126,22 +126,22 @@ export function ProductArtwork({
 
     return (
       <div
-        className={`relative flex items-end justify-center bg-[#F3F0EA] p-6 select-none overflow-hidden ${className}`}
+        className={`relative flex items-center justify-center bg-[#F3F1E8] ${compact ? 'p-2 sm:p-3' : 'p-6'} select-none overflow-hidden ${className}`}
         aria-label={`${name} tin illustration`}
       >
         <div className="absolute bottom-5 w-32 h-3.5 rounded-full bg-stone-900/12 blur-[2px]" />
-        <div className="relative flex flex-col items-center w-28 h-40 transition-transform duration-300 group-hover:-translate-y-1">
+        <div className={`relative flex flex-col items-center ${compact ? 'w-[72px] h-[96px] sm:w-24 sm:h-32 lg:w-28 lg:h-40' : 'w-28 h-40'} transition-transform duration-300 group-hover:-translate-y-1`}>
           <div className="w-[96%] h-5 rounded-t-lg bg-gradient-to-r from-stone-700 via-stone-500 to-stone-800 border border-stone-900/30 shadow-sm" />
           <div className="relative w-full flex-1 rounded-b-xl bg-gradient-to-r from-[#292524] via-[#44403C] to-[#1C1917] border border-stone-800 overflow-hidden shadow-md">
-            <div className={`mt-4 h-3 w-full ${bandColor}`} />
-            <div className="mx-2 mt-2 rounded bg-[#FAF8F4] px-2 py-3 text-center">
-              <p className="text-[8px] font-semibold tracking-[0.18em] uppercase text-stone-500">
+            <div className={`mt-2 sm:mt-4 h-2 sm:h-3 w-full ${bandColor}`} />
+            <div className="mx-1 sm:mx-2 mt-1 sm:mt-2 rounded bg-[#FAF8F4] px-0.5 sm:px-2 py-1 sm:py-3 text-center">
+              <p className="text-[6px] sm:text-[8px] font-semibold tracking-wide uppercase text-stone-500">
                 Kaffy Spices
               </p>
-              <p className="font-display text-xs font-bold text-stone-900 mt-0.5 leading-snug">
+              <p className="font-display text-[8px] sm:text-xs font-bold text-stone-900 mt-0.5 leading-snug">
                 {shortTitle}
               </p>
-              <p className="mt-1 text-[10px] font-mono-tabular text-stone-600">{weightLabel}</p>
+              <p className="mt-0.5 sm:mt-1 text-[8px] sm:text-[10px] font-mono-tabular text-stone-600">{weightLabel}</p>
             </div>
           </div>
         </div>
@@ -164,22 +164,22 @@ export function ProductArtwork({
 
   return (
     <div
-      className={`relative flex items-end justify-center bg-[#F3F0EA] p-6 select-none overflow-hidden ${className}`}
+      className={`relative flex items-center justify-center bg-[#F3F1E8] ${compact ? 'p-2 sm:p-3' : 'p-6'} select-none overflow-hidden ${className}`}
       aria-label={`${name} pantry pack illustration`}
     >
       <div className="absolute bottom-5 w-32 h-3.5 rounded-full bg-stone-900/12 blur-[2px]" />
-      <div className="relative flex flex-col items-center w-32 h-40 transition-transform duration-300 group-hover:-translate-y-1">
+      <div className={`relative flex flex-col items-center ${compact ? 'w-[82px] h-[98px] sm:w-28 sm:h-36 lg:w-32 lg:h-40' : 'w-32 h-40'} transition-transform duration-300 group-hover:-translate-y-1`}>
         <div className="w-[88%] h-3 rounded-t-md bg-[#D6CEBF] border border-stone-400/50" />
         <div className="relative w-full flex-1 rounded-b-xl rounded-t-sm bg-gradient-to-br from-[#E7E0D3] via-[#DDD3C0] to-[#CBBFA8] border border-stone-400/60 shadow-sm overflow-hidden">
           <div className={`h-2.5 w-full ${pouchAccent}`} />
-          <div className="mx-2.5 mt-4 rounded-md bg-[#FAF8F4] border border-stone-300 px-2 py-3 text-center">
-            <p className="text-[8px] font-semibold tracking-[0.18em] uppercase text-[#B91C1C]">
+          <div className="mx-1 sm:mx-2.5 mt-1.5 sm:mt-4 rounded-md bg-[#FAF8F4] border border-stone-300 px-0.5 sm:px-2 py-1 sm:py-3 text-center">
+            <p className="text-[6px] sm:text-[8px] font-semibold tracking-wide uppercase text-[#B91C1C]">
               Kaffy Pantry
             </p>
-            <p className="font-display text-xs font-bold text-stone-900 mt-0.5 leading-snug">
+            <p className="font-display text-[8px] sm:text-xs font-bold text-stone-900 mt-0.5 leading-snug">
               {foodTitle}
             </p>
-            <p className="mt-1 text-[10px] font-mono-tabular text-stone-600">{weightLabel}</p>
+            <p className="mt-0.5 sm:mt-1 text-[8px] sm:text-[10px] font-mono-tabular text-stone-600">{weightLabel}</p>
           </div>
         </div>
       </div>

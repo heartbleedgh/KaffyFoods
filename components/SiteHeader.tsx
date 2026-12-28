@@ -1,130 +1,65 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useStore } from './StoreProvider';
+import { INITIAL_STORE_STATE } from '@/lib/seed-data';
 
-const NAV_LINKS = [
-  { href: '/', label: 'Home' },
+const links = [
   { href: '/shop', label: 'Shop' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
-  { href: '/admin', label: 'Admin' },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
   const { state, bagCount, setIsBagOpen } = useStore();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const announcement = state.settings.announcementBar.trim();
+  const showAnnouncement = state.settings.announcementEnabled && !dismissed && announcement && announcement !== INITIAL_STORE_STATE.settings.announcementBar;
+  const isActive = (href: string) => href === '/shop'
+    ? pathname === '/' || pathname === '/shop' || pathname?.startsWith('/category/') || pathname?.startsWith('/product/')
+    : pathname === href;
 
   return (
     <>
-      {state.settings.announcementEnabled && !bannerDismissed && (
-        <div className="bg-[#1C1917] text-[#FAF9F6] text-xs py-2 px-4 flex items-center justify-center relative">
-          <p className="text-center pr-6 truncate max-w-3xl">
-            {state.settings.announcementBar}
-          </p>
-          <button
-            type="button"
-            onClick={() => setBannerDismissed(true)}
-            aria-label="Dismiss announcement"
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-white transition-colors"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
+      {showAnnouncement && (
+        <div className="relative px-10 py-2 text-center text-xs sm:text-sm bg-[#E8EFE7] text-[#213A2D]">
+          {announcement}
+          <button onClick={() => setDismissed(true)} type="button" aria-label="Dismiss announcement" className="absolute right-2 top-1/2 -translate-y-1/2 p-2"><X className="w-4 h-4" /></button>
         </div>
       )}
-
-      <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E5E1D8]">
-        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 md:gap-8">
-          {/* Zone 1: Single-element Brand Wordmark */}
-          <Link
-            href="/"
-            className="font-display text-base sm:text-xl font-bold tracking-tight text-[#1C1917] whitespace-nowrap shrink-0"
-          >
+      <header className="sticky top-0 z-40 bg-white border-b border-[#E1E8DF]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-[68px] sm:h-[76px] flex items-center justify-between gap-2 sm:gap-6">
+          <Link href="/" onClick={() => setMenuOpen(false)} className="min-w-0 leading-tight text-[#213A2D] font-extrabold tracking-tight text-base sm:text-xl lg:text-2xl">
             {state.settings.businessName}
           </Link>
-
-          {/* Zone 2: Concise single-line nav links */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-stone-600"
-          >
-            {NAV_LINKS.map((link) => {
-              const active =
-                link.href === '/'
-                  ? pathname === '/'
-                  : pathname?.startsWith(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
-                    active
-                      ? 'text-[#1C1917] border-[#B91C1C]'
-                      : 'border-transparent hover:text-[#1C1917] hover:border-stone-300'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
+          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
+            {links.map(link => (
+              <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}
+                className={`text-sm font-semibold transition-colors ${isActive(link.href) ? 'text-[#28513C] underline underline-offset-8 decoration-2' : 'text-[#657166] hover:text-[#28513C]'}`}>{link.label}</Link>
+            ))}
           </nav>
-
-          {/* Zone 3: 1 primary action (Shopping Bag) + Mobile Menu button */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsBagOpen(true)}
-              aria-label={`Open shopping bag (${bagCount} items)`}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#1C1917] hover:bg-[#B91C1C] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B91C1C]"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>Bag</span>
-              <span className="font-mono-tabular">({bagCount})</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button type="button" onClick={() => { setMenuOpen(false); setIsBagOpen(true); }} aria-label={`Open shopping bag (${bagCount} items)`}
+              className="min-h-11 inline-flex items-center gap-2 px-3 sm:px-4 rounded-xl bg-[#E8EFE7] text-[#213A2D] font-semibold text-sm hover:bg-[#DCE8DC] cursor-pointer">
+              <ShoppingBag className="w-5 h-5" aria-hidden="true" />
+              <span className="hidden sm:inline">Bag</span>
+              <span className="rounded-full bg-[#28513C] text-white min-w-6 h-6 px-1.5 flex justify-center items-center text-xs tabular-nums" aria-live="polite">{bagCount}</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-              className="md:hidden p-2.5 text-stone-700 hover:text-stone-900 rounded-lg border border-[#E5E1D8]"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <button type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}
+              className="md:hidden min-h-11 min-w-11 flex items-center justify-center rounded-xl text-[#213A2D] hover:bg-[#E8EFE7]">
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
-
-        {/* Mobile Drawer Nav */}
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile navigation"
-            className="md:hidden border-t border-[#E5E1D8] bg-[#FAF9F6] px-4 py-3 flex flex-col gap-1"
-          >
-            {NAV_LINKS.map((link) => {
-              const active =
-                link.href === '/'
-                  ? pathname === '/'
-                  : pathname?.startsWith(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3 py-2.5 rounded-lg text-sm font-medium ${
-                    active
-                      ? 'bg-[#F1EFEA] text-[#B91C1C]'
-                      : 'text-stone-700 hover:bg-[#F1EFEA]'
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
+        {menuOpen && (
+          <nav aria-label="Mobile navigation" className="md:hidden px-4 pb-3 border-t border-[#E1E8DF] pt-2">
+            {links.map(link => <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)}
+              className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${isActive(link.href) ? 'bg-[#E8EFE7] text-[#28513C]' : 'text-[#425748]'}`}>{link.label}</Link>)}
           </nav>
         )}
       </header>

@@ -26,8 +26,8 @@ export default function BagPage() {
   if (!hydrated) {
     return (
       <StorefrontShell>
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="h-48 rounded-xl border border-[#E5E1D8] bg-white animate-pulse" />
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
+          <div className="h-48 rounded-xl border border-[#E1E8DF] bg-white animate-pulse" />
         </section>
       </StorefrontShell>
     );
@@ -35,28 +35,24 @@ export default function BagPage() {
 
   return (
     <StorefrontShell>
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="border-b border-[#E5E1D8] pb-6 mb-8">
-          <p className="text-xs font-medium text-[#B91C1C]">Order Review</p>
-          <h1 className="font-display text-3xl font-bold text-[#1C1917] mt-1">
-            Your Shopping Bag
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10">
+        <div className="border-b border-[#E1E8DF] pb-6 mb-8">
+          <h1 className="font-display text-3xl font-bold text-[#213A2D] mt-1">
+            Your bag
           </h1>
         </div>
 
         {totals.items.length === 0 ? (
-          <div className="bg-white border border-[#E5E1D8] rounded-xl p-14 text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-[#F1EFEA] mx-auto flex items-center justify-center text-stone-500">
+          <div className="bg-white border border-[#E1E8DF] rounded-xl p-14 text-center space-y-4">
+            <div className="w-12 h-12 rounded-full bg-[#E8EFE7] mx-auto flex items-center justify-center text-stone-500">
               <ShoppingBag className="w-6 h-6" />
             </div>
-            <h2 className="font-display text-xl font-bold text-[#1C1917]">
-              Your shopping bag is currently empty
+            <h2 className="font-display text-xl font-bold text-[#213A2D]">
+              Your bag is empty
             </h2>
-            <p className="text-sm text-stone-600 max-w-md mx-auto">
-              Browse our three Kaffy Shito jar sizes, freshly milled spice rubs, and roasted groundnut paste.
-            </p>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#1C1917] text-white text-sm font-semibold rounded-lg hover:bg-[#B91C1C] transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#213A2D] text-white text-sm font-semibold rounded-lg hover:bg-[#28513C] transition-colors"
             >
               <span>Shop All Products</span>
               <ArrowRight className="w-4 h-4" />
@@ -64,15 +60,15 @@ export default function BagPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-8 bg-white border border-[#E5E1D8] rounded-xl divide-y divide-[#E5E1D8]">
+            <div className="lg:col-span-8 bg-white border border-[#E1E8DF] rounded-xl divide-y divide-[#E1E8DF]">
               {totals.items.map((item) => {
                 const product = productLookup.get(item.productId);
                 if (!product) return null;
                 return (
-                  <div key={item.productId} className="p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                  <div key={item.productId} className="p-3 sm:p-5 grid grid-cols-[72px_minmax(0,1fr)] sm:flex sm:items-center gap-3">
                     <Link
                       href={`/product/${product.slug}`}
-                      className="w-24 h-20 shrink-0 rounded-lg overflow-hidden border border-[#E5E1D8]"
+                      className="w-[72px] sm:w-24 h-20 shrink-0 rounded-lg overflow-hidden border border-[#E1E8DF]"
                     >
                       <ProductArtwork
                         variant={product.visualVariant}
@@ -85,7 +81,7 @@ export default function BagPage() {
                     <div className="flex-1 min-w-0">
                       <Link
                         href={`/product/${product.slug}`}
-                        className="font-display text-base font-bold text-[#1C1917] hover:text-[#B91C1C]"
+                        className="font-display text-base font-bold text-[#213A2D] hover:text-[#28513C]"
                       >
                         {item.productName}
                       </Link>
@@ -94,13 +90,13 @@ export default function BagPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-4">
-                      <div className="inline-flex items-center border border-[#E5E1D8] rounded-lg bg-[#FAF9F6]">
+                    <div className="col-span-2 flex items-center justify-between sm:justify-end gap-3">
+                      <div className="inline-flex items-center border border-[#E1E8DF] rounded-lg bg-[#FBFCF8]">
                         <button
                           type="button"
                           onClick={() => updateBagQuantity(item.productId, item.quantity - 1)}
                           aria-label={`Decrease ${item.productName} quantity`}
-                          className="p-2 text-stone-600 hover:text-[#1C1917] cursor-pointer"
+                          className="p-2 text-stone-600 hover:text-[#213A2D] cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -111,13 +107,13 @@ export default function BagPage() {
                           type="button"
                           onClick={() => updateBagQuantity(item.productId, item.quantity + 1)}
                           aria-label={`Increase ${item.productName} quantity`}
-                          className="p-2 text-stone-600 hover:text-[#1C1917] cursor-pointer"
+                          className="p-2 text-stone-600 hover:text-[#213A2D] cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
-                      <span className="w-24 text-right font-mono-tabular text-sm font-bold text-[#1C1917]">
+                      <span className="w-24 text-right font-mono-tabular text-sm font-bold text-[#213A2D]">
                         {formatGhs(item.lineTotal)}
                       </span>
 
@@ -125,7 +121,7 @@ export default function BagPage() {
                         type="button"
                         onClick={() => removeFromBag(item.productId)}
                         aria-label={`Remove ${item.productName}`}
-                        className="p-2 text-stone-400 hover:text-[#B91C1C] cursor-pointer"
+                        className="p-2 text-stone-400 hover:text-[#28513C] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -135,11 +131,11 @@ export default function BagPage() {
               })}
             </div>
 
-            <aside className="lg:col-span-4 bg-white border border-[#E5E1D8] rounded-xl p-6 space-y-4">
-              <h2 className="font-display text-lg font-bold text-[#1C1917]">
+            <aside className="lg:col-span-4 bg-white border border-[#E1E8DF] rounded-xl p-6 space-y-4">
+              <h2 className="font-display text-lg font-bold text-[#213A2D]">
                 Order Summary
               </h2>
-              <div className="space-y-2 text-sm border-b border-[#E5E1D8] pb-4">
+              <div className="space-y-2 text-sm border-b border-[#E1E8DF] pb-4">
                 <div className="flex justify-between">
                   <span className="text-stone-600">Items ({totals.itemCount})</span>
                   <span className="font-mono-tabular font-semibold">
@@ -148,7 +144,7 @@ export default function BagPage() {
                 </div>
                 <div className="flex justify-between text-stone-500">
                   <span>Delivery fee</span>
-                  <span>Calculated next step</span>
+                  <span>At checkout</span>
                 </div>
               </div>
               {totals.subtotal < state.settings.minimumOrderGhs && (
@@ -158,14 +154,14 @@ export default function BagPage() {
               )}
               <Link
                 href="/checkout"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-semibold rounded-lg transition-colors"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-[#28513C] hover:bg-[#1D3D2D] text-white text-sm font-semibold rounded-lg transition-colors"
               >
-                <span>Proceed to Checkout</span>
+                <span>Checkout</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/shop"
-                className="block text-center text-xs font-medium text-stone-600 hover:text-[#1C1917]"
+                className="block text-center text-xs font-medium text-stone-600 hover:text-[#213A2D]"
               >
                 Continue shopping
               </Link>
