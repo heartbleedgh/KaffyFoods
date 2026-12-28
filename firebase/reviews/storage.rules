@@ -1,0 +1,30 @@
+rules_version = '2';
+// Review-specific prototype rules. Merge into current project rules, without
+// an overlapping broad allow. Rules for all other storage objects are unchanged.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isReviewManager() {
+      return request.auth != null &&
+        firestore.exists(/databases/(default)/documents/reviewManagers/$(request.auth.uid)) &&
+        firestore.get(/databases/(default)/documents/reviewManagers/$(request.auth.uid)).data.enabled == true;
+    }
+    function isPublishedReview(id) {
+      return firestore.exists(/databases/(default)/documents/customerReviews/$(id)) &&
+        firestore.get(/databases/(default)/documents/customerReviews/$(id)).data.published == true;
+    }
+    function validReviewMedia() {
+      return request.resource.size > 0 && (
+        (request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'] &&
+          request.resource.size <= 8 * 1024 * 1024) ||
+        (request.resource.contentType in ['video/mp4', 'video/webm'] &&
+          request.resource.size <= 50 * 1024 * 1024)
+      );
+    }
+    match /customer-reviews/{id}/media {
+      allow get: if isReviewManager() || isPublishedReview(id);
+      allow create: if resource == null && isReviewManager() && validReviewMedia();
+      allow delete: if isReviewManager();
+      allow update, list: if false;
+    }
+  }
+}

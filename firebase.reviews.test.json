@@ -1,0 +1,5 @@
+{
+ "firestore":{"rules":"firebase/reviews/firestore.rules","indexes":"firebase/reviews/firestore.indexes.json"},
+ "storage":{"rules":"firebase/reviews/storage.rules"},
+ "emulators":{"firestore":{"port":18080},"storage":{"port":19199},"ui":{"enabled":false}}
+}

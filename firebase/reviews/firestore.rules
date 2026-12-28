@@ -1,0 +1,40 @@
+rules_version = '2';
+// Review-specific prototype rules. For an existing Firebase project, merge the
+// helpers/matches into existing rules; do not replace unrelated business rules.
+// customerReviews/{id}: kind, caption (public), published, consentConfirmed, createdAt.
+// reviewManagers/{uid}: { enabled: true }; provision through trusted Firebase Console only.
+// No private customer details should ever be included in the public documents.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function reviewAuthenticated() {
+      return request.auth != null;
+    }
+    function isReviewManager() {
+      return reviewAuthenticated() &&
+        exists(/databases/$(database)/documents/reviewManagers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/reviewManagers/$(request.auth.uid)).data.enabled == true;
+    }
+    function validReview(data) {
+      return data.keys().hasAll(['kind', 'caption', 'published', 'consentConfirmed', 'createdAt']) &&
+        data.keys().hasOnly(['kind', 'caption', 'published', 'consentConfirmed', 'createdAt']) &&
+        data.kind is string && data.kind.size() <= 8 && data.kind in ['whatsapp', 'video'] &&
+        data.caption is string && data.caption.size() <= 120 &&
+        data.published is bool &&
+        data.consentConfirmed is bool && data.consentConfirmed == true &&
+        data.createdAt is timestamp;
+    }
+    match /reviewManagers/{uid} {
+      allow get: if reviewAuthenticated() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    match /customerReviews/{id} {
+      allow read: if resource.data.published == true || isReviewManager();
+      allow create: if isReviewManager() && validReview(request.resource.data) &&
+        request.resource.data.published == false &&
+        request.resource.data.createdAt == request.time;
+      allow update: if isReviewManager() && validReview(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption', 'published']);
+      allow delete: if isReviewManager();
+    }
+  }
+}

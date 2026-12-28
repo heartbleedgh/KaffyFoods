@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { StorefrontShell } from './StorefrontShell';
 import { ProductCard } from './ProductCard';
+import { ReviewTeaser } from './reviews/ReviewTeaser';
 import { useStore } from './StoreProvider';
 import { getEffectivePrice } from '@/lib/store-logic';
 
@@ -114,6 +115,8 @@ export function CatalogView() {
           </div>
         )}
       </section>
+      {category === 'all' && !query.trim() && !inStock && <ReviewTeaser />}
     </StorefrontShell>
   );
 }
+

@@ -2,12 +2,15 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { reviewsEnabled } from '@/lib/reviews-config';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   BarChart3,
   LayoutDashboard,
   Lock,
+  MessageCircle,
   LogOut,
   Package,
   Settings,
@@ -24,7 +27,9 @@ import {
   AdminSettingsTab,
 } from '@/components/admin/AdminAnalyticsSettingsTab';
 
-type AdminTab = 'dashboard' | 'orders' | 'products' | 'crm' | 'analytics' | 'settings';
+const AdminReviewsTab = dynamic(() => import('@/components/admin/AdminReviewsTab'), { loading: () => <p className="text-sm text-stone-500">Loading reviews…</p> });
+
+type AdminTab = 'dashboard' | 'orders' | 'products' | 'crm' | 'reviews' | 'analytics' | 'settings';
 
 function AdminPortalContent() {
   const searchParams = useSearchParams();
@@ -38,6 +43,11 @@ function AdminPortalContent() {
       loginAdmin('demo');
     }
   }, [adminAuthenticated, loginAdmin, searchParams]);
+
+  function lockAdmin() {
+    logoutAdmin();
+    if (reviewsEnabled) void import('@/lib/firebase-reviews').then(({ logoutReviewManager }) => logoutReviewManager()).catch(() => undefined);
+  }
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,6 +130,7 @@ function AdminPortalContent() {
     { id: 'orders', label: 'Orders', icon: ShoppingCart },
     { id: 'products', label: 'Products & Zones', icon: Package },
     { id: 'crm', label: 'Customers & CRM', icon: Users },
+    { id: 'reviews', label: 'Customer Reviews', icon: MessageCircle },
     { id: 'analytics', label: 'Attribution', icon: BarChart3 },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
@@ -174,7 +185,7 @@ function AdminPortalContent() {
           </Link>
           <button
             type="button"
-            onClick={logoutAdmin}
+            onClick={lockAdmin}
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-stone-400 hover:bg-stone-800 hover:text-white transition-colors cursor-pointer text-left"
           >
             <LogOut className="w-4 h-4" />
@@ -199,7 +210,7 @@ function AdminPortalContent() {
             </Link>
             <button
               type="button"
-              onClick={logoutAdmin}
+              onClick={lockAdmin}
               className="lg:hidden text-xs text-stone-500 hover:text-[#1C1917]"
             >
               Lock
@@ -214,6 +225,7 @@ function AdminPortalContent() {
           {activeTab === 'orders' && <AdminOrdersTab />}
           {activeTab === 'products' && <AdminProductsTab />}
           {activeTab === 'crm' && <AdminCrmTab />}
+          {activeTab === 'reviews' && <AdminReviewsTab />}
           {activeTab === 'analytics' && <AdminAnalyticsTab />}
           {activeTab === 'settings' && <AdminSettingsTab />}
         </main>
@@ -229,3 +241,4 @@ export default function AdminPage() {
     </Suspense>
   );
 }
+
