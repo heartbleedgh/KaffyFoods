@@ -56,3 +56,124 @@
 .storefront input, .storefront select, .storefront textarea {
   max-width: 100%;
 }
+
+/* Mobile navigation: a native modal with a lightweight, staggered reveal.
+   Gesture transforms live on a separate layer so they don't fight the entrance. */
+.kaffy-mobile-menu {
+  --menu-ease: cubic-bezier(.22, 1, .36, 1);
+  scroll-padding-top: 76px;
+}
+.kaffy-mobile-menu::backdrop {
+  background: rgb(33 58 45 / 29%);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.kaffy-menu-panel {
+  background: linear-gradient(165deg, rgb(250 252 247 / 94%), rgb(239 245 235 / 86%));
+}
+.kaffy-mobile-menu[data-phase='open']::backdrop {
+  animation: kaffy-backdrop-in 440ms var(--menu-ease) both;
+}
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-panel {
+  animation: kaffy-menu-reveal 520ms var(--menu-ease) both;
+}
+.kaffy-mobile-menu[data-phase='closing']::backdrop {
+  animation: kaffy-backdrop-out 260ms ease-in both;
+}
+.kaffy-mobile-menu[data-phase='closing'] .kaffy-menu-panel {
+  animation: kaffy-menu-collapse 260ms cubic-bezier(.55, .06, .68, .19) both;
+  pointer-events: none;
+}
+.kaffy-menu-area[data-drag-ready='true'] {
+  /* Preserve pinch-to-zoom. Overflowing menus retain ordinary vertical scrolling. */
+  touch-action: pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.kaffy-menu-items {
+  transform: translate3d(var(--menu-drag-x, 0px), var(--menu-drag-y, 0px), 0);
+  transition: transform 420ms cubic-bezier(.2, 1.35, .4, 1);
+}
+.kaffy-menu-items[data-dragging='true'] {
+  transition: transform 65ms ease-out;
+}
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-link,
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-bag,
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-socials a,
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-admin {
+  animation: kaffy-menu-item-in 490ms var(--menu-ease) backwards;
+}
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-link:nth-child(1) { animation-delay: 100ms; }
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-link:nth-child(2) { animation-delay: 145ms; }
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-link:nth-child(3) { animation-delay: 190ms; }
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-bag { animation-delay: 235ms; }
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-socials a:nth-child(1) { animation-delay: 275ms; }
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-socials a:nth-child(2) { animation-delay: 310ms; }
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-socials a:nth-child(3) { animation-delay: 345ms; }
+.kaffy-mobile-menu[data-phase='open'] .kaffy-menu-admin { animation-delay: 380ms; }
+.kaffy-menu-link span {
+  position: relative;
+  transition: transform 230ms var(--menu-ease), color 230ms ease;
+}
+.kaffy-menu-link span::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  height: 2px;
+  width: 28px;
+  border-radius: 2px;
+  background: #28513c;
+  transform: translateX(-50%) scaleX(0);
+  transition: transform 300ms var(--menu-ease);
+}
+.kaffy-menu-link[aria-current='page'] { color: #28513c; }
+.kaffy-menu-link[aria-current='page'] span::after { transform: translateX(-50%) scaleX(1); }
+.kaffy-menu-link:active span { transform: scale(.94); }
+.kaffy-menu-close svg,
+.kaffy-menu-bag,
+.kaffy-menu-socials a,
+.kaffy-menu-admin a {
+  transition: transform 220ms var(--menu-ease), background-color 220ms ease, color 220ms ease;
+}
+.kaffy-mobile-menu .kaffy-menu-close:focus-visible { outline: 1.5px solid #72987a; outline-offset: 0; }
+.kaffy-menu-close:active svg { transform: rotate(12deg) scale(.87); }
+.kaffy-menu-bag:active,
+.kaffy-menu-socials a:active,
+.kaffy-menu-admin a:active { transform: scale(.92); }
+@media (hover: hover) {
+  .kaffy-menu-link:hover span { transform: translateY(-2px); color: #28513c; }
+  .kaffy-menu-link:hover span::after { transform: translateX(-50%) scaleX(1); }
+  .kaffy-menu-close:hover { background: #edf3e9; }
+  .kaffy-menu-close:hover svg { transform: rotate(8deg); }
+  .kaffy-menu-bag:hover { color: #28513c; transform: translateY(-2px); }
+  .kaffy-menu-socials a:hover,
+  .kaffy-menu-admin a:hover { transform: translateY(-3px); background: #e8efe7; }
+}
+@keyframes kaffy-menu-reveal {
+  from { clip-path: inset(0 0 88% 0 round 0 0 24px 24px); opacity: .58; }
+  to { clip-path: inset(0 0 0 0 round 0); opacity: 1; }
+}
+@keyframes kaffy-menu-collapse {
+  from { clip-path: inset(0 0 0 0 round 0); opacity: 1; }
+  to { clip-path: inset(0 0 100% 0 round 0 0 24px 24px); opacity: .45; }
+}
+@keyframes kaffy-menu-item-in {
+  from { opacity: 0; transform: translate3d(0, 15px, 0) scale(.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes kaffy-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kaffy-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .kaffy-mobile-menu::backdrop,
+  .kaffy-mobile-menu .kaffy-menu-panel,
+  .kaffy-mobile-menu .kaffy-menu-link,
+  .kaffy-mobile-menu .kaffy-menu-bag,
+  .kaffy-mobile-menu .kaffy-menu-socials a,
+  .kaffy-mobile-menu .kaffy-menu-admin { animation: none !important; }
+  .kaffy-menu-items { transform: none !important; transition: none; }
+  .kaffy-mobile-menu a,
+  .kaffy-mobile-menu button,
+  .kaffy-mobile-menu a span,
+  .kaffy-mobile-menu button svg { transform: none !important; }
+}
