@@ -25,7 +25,7 @@ function loadLinks() {
   return pending;
 }
 
-export function SocialLinks() {
+export function SocialLinks({ variant = 'footer' }: { variant?: 'footer' | 'menu' } = {}) {
   const [links, setLinks] = useState<SocialLinkValues>(EMPTY_SOCIAL_LINKS);
   useEffect(() => {
     let active = true;
@@ -34,7 +34,7 @@ export function SocialLinks() {
   }, []);
   const visible = SOCIAL_PLATFORMS.filter(({ key }) => Boolean(links[key]));
   if (!visible.length) return null;
-  return <nav aria-label="Social media" className="flex shrink-0 items-center gap-1">
-    {visible.map(({ key, label }) => <a key={key} href={links[key]} target="_blank" rel="noopener noreferrer" aria-label={`Kaffy Foodz on ${label}`} className="w-10 h-10 shrink-0 rounded-full border border-[#DDE6D9] bg-white flex items-center justify-center text-[#28513C] hover:bg-[#E8EFE7] transition-colors"><SocialLogo platform={key}/></a>)}
+  return <nav aria-label="Social media" className={`flex shrink-0 items-center ${variant === 'menu' ? 'gap-2.5' : 'gap-1'}`}>
+    {visible.map(({ key, label }) => <a key={key} href={links[key]} target="_blank" rel="noopener noreferrer" aria-label={`Kaffy Foodz on ${label}`} className={`${variant === 'menu' ? 'w-12 h-12' : 'w-10 h-10'} shrink-0 rounded-full border border-[#DDE6D9] bg-white flex items-center justify-center text-[#28513C] hover:bg-[#E8EFE7] transition-colors`}><SocialLogo platform={key}/></a>)}
   </nav>;
 }

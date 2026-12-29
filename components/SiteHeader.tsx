@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X, LockKeyhole } from 'lucide-react';
 import { useStore } from './StoreProvider';
+import { SocialLinks } from './SocialLinks';
 import { INITIAL_STORE_STATE } from '@/lib/seed-data';
 
 const links = [
@@ -108,8 +109,9 @@ export function SiteHeader() {
               <X className="h-6 w-6" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex flex-1 items-center justify-center px-6 py-8">
-            <nav aria-label="Mobile navigation links" className="flex w-full max-w-xs flex-col items-center gap-2 text-center">
+          <div className="flex flex-1 items-center justify-center px-5 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
+            <div className="flex w-full max-w-xs flex-col items-center">
+              <nav aria-label="Mobile navigation links" className="flex w-full flex-col items-center gap-2 text-center">
               {links.map(link => (
                 <Link key={link.href} href={link.href} onClick={closeMenu} aria-current={isActive(link.href) ? 'page' : undefined}
                   className={`flex min-h-16 w-full items-center justify-center rounded-xl px-4 py-3 text-3xl font-bold tracking-tight transition-colors sm:text-4xl ${isActive(link.href) ? 'text-[#28513C] underline decoration-2 underline-offset-8' : 'text-[#213A2D] hover:bg-[#E8EFE7]'}`}>
@@ -121,12 +123,14 @@ export function SiteHeader() {
                 Shopping bag
                 {bagCount > 0 && <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#28513C] px-1.5 text-xs text-white tabular-nums">{bagCount}</span>}
               </Link>
-            </nav>
-          </div>
-          <div className="flex shrink-0 justify-end px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-            <Link href="/admin" onClick={closeMenu} aria-label="Administrator login" title="Administrator login" className="flex h-12 w-12 items-center justify-center rounded-full border border-[#D7E1D6] bg-white/80 text-[#28513C] hover:bg-[#E8EFE7]">
-              <LockKeyhole className="h-5 w-5" aria-hidden="true" />
-            </Link>
+              </nav>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+                <SocialLinks variant="menu" />
+                <Link href="/admin" onClick={closeMenu} aria-label="Administrator login" title="Administrator login" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#28513C] text-white transition-colors hover:bg-[#213A2D]">
+                  <LockKeyhole className="h-5 w-5" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </dialog>
