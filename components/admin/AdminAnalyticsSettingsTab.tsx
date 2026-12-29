@@ -142,7 +142,7 @@ export function AdminSettingsTab() {
             Website Settings
           </h2>
           <p className="text-sm text-stone-500">
-            Configure storefront messaging, WhatsApp number, and order thresholds.
+            Configure storefront messaging and order thresholds.
           </p>
         </div>
 
@@ -178,21 +178,22 @@ export function AdminSettingsTab() {
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold">WhatsApp Number (233...)</label>
+            <label className="text-xs font-semibold">Official WhatsApp order number</label>
             <input
               type="text"
               value={form.whatsappNumber}
-              onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}
-              className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#E5E1D8] rounded-lg font-mono-tabular"
+              readOnly
+              className="w-full px-3 py-2 bg-stone-100 border border-[#E5E1D8] rounded-lg font-mono-tabular"
             />
+            <p className="text-xs text-stone-500">Managed centrally so all customers use the same number.</p>
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold">Display Phone</label>
+            <label className="text-xs font-semibold">Public order phone</label>
             <input
               type="text"
               value={form.phoneDisplay}
-              onChange={(e) => setForm({ ...form, phoneDisplay: e.target.value })}
-              className="w-full px-3 py-2 bg-[#FAF9F6] border border-[#E5E1D8] rounded-lg"
+              readOnly
+              className="w-full px-3 py-2 bg-stone-100 border border-[#E5E1D8] rounded-lg"
             />
           </div>
           <div className="space-y-1">

@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { INITIAL_STORE_STATE } from '@/lib/seed-data';
+import { applyOfficialOrderContact } from '@/lib/order-contact';
 import {
   buildWhatsAppOrderMessage,
   buildWhatsAppUrl,
@@ -130,7 +131,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (savedState) {
           const parsed = JSON.parse(savedState) as StoreState;
           if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.orders)) {
-            setState(parsed);
+            // Preserve all existing local data, but never restore an obsolete ordering number.
+            setState({ ...parsed, settings: applyOfficialOrderContact({ ...INITIAL_STORE_STATE.settings, ...parsed.settings }) });
           }
         }
         const savedBag = localStorage.getItem(STORAGE_KEY_BAG);
@@ -650,7 +652,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateSettings = useCallback((settings: SiteSettings) => {
-    setState((prev) => ({ ...prev, settings }));
+    setState((prev) => ({ ...prev, settings: applyOfficialOrderContact(settings) }));
   }, []);
 
   const updateOrderStatus = useCallback((orderId: string, status: OrderStatus) => {

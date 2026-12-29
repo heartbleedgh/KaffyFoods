@@ -1,11 +1,11 @@
 import type { StoreState } from './types';
+import { OFFICIAL_ORDER_CONTACT } from './order-contact';
 
 export const INITIAL_STORE_STATE: StoreState = {
   orderCounter: 248,
   settings: {
     businessName: 'Kaffy Foodz & Spices',
-    whatsappNumber: '233245550192',
-    phoneDisplay: '024 555 0192',
+    ...OFFICIAL_ORDER_CONTACT,
     email: 'orders@kaffyfoodz.com',
     location: 'Spintex Road, Accra · Ghana',
     instagramHandle: '@kaffyfoodzgh',

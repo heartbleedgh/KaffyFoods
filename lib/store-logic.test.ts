@@ -12,6 +12,7 @@ import {
   validateGhanaPhone,
 } from './store-logic';
 import { INITIAL_STORE_STATE } from './seed-data';
+import { applyOfficialOrderContact, OFFICIAL_ORDER_CONTACT } from './order-contact';
 
 test('validateGhanaPhone accepts valid 10-digit local and +233 international numbers', () => {
   const mtnLocal = validateGhanaPhone('024 123 4567');
@@ -129,8 +130,8 @@ test('formatOrderRef and buildWhatsAppOrderMessage match PRD format', () => {
   assert.match(msg, /Order total: GHS 115/);
   assert.match(msg, /Kindly confirm my order\./);
 
-  const url = buildWhatsAppUrl('233245550192', msg);
-  assert.ok(url.startsWith('https://wa.me/233245550192?text='));
+  const url = buildWhatsAppUrl(OFFICIAL_ORDER_CONTACT.whatsappNumber, msg);
+  assert.ok(url.startsWith('https://wa.me/233598956509?text='));
 });
 
 test('upsertCustomerRecord deduplicates by normalized phone and upgrades segment to Returning', () => {
@@ -162,4 +163,21 @@ test('ordersToCsv exports valid header and rows', () => {
   assert.equal(lines.length, INITIAL_STORE_STATE.orders.length + 1);
   assert.ok(lines[0].startsWith('Order Ref,Date,Customer Name'));
   assert.ok(lines[1].includes('KF-00247'));
+});
+
+test('owner-confirmed order number is used for new and returning visitors', () => {
+  const phone = validateGhanaPhone('0598956509');
+  assert.equal(phone.valid, true);
+  assert.equal(phone.whatsappDigits, OFFICIAL_ORDER_CONTACT.whatsappNumber);
+  assert.equal(INITIAL_STORE_STATE.settings.whatsappNumber, '233598956509');
+  assert.equal(INITIAL_STORE_STATE.settings.phoneDisplay, '059 895 6509');
+
+  const saved = { ...INITIAL_STORE_STATE.settings, whatsappNumber: '233245550192', phoneDisplay: '024 555 0192', businessName: 'Saved business name', minimumOrderGhs: 75 };
+  const migrated = applyOfficialOrderContact(saved);
+  assert.equal(migrated.whatsappNumber, '233598956509');
+  assert.equal(migrated.phoneDisplay, '059 895 6509');
+  assert.equal(migrated.businessName, 'Saved business name');
+  assert.equal(migrated.minimumOrderGhs, 75);
+  assert.equal(saved.whatsappNumber, '233245550192');
+  assert.equal(buildWhatsAppUrl(migrated.whatsappNumber, 'Test order'), 'https://wa.me/233598956509?text=Test%20order');
 });
