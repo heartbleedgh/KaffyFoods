@@ -1,0 +1,4 @@
+{
+  "firestore": { "rules": "firebase/admin/firestore.bootstrap.rules" },
+  "emulators": { "firestore": { "port": 18080 }, "auth": { "port": 19099 }, "ui": { "enabled": false } }
+}

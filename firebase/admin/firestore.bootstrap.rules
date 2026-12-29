@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Sign-in checks only the authenticated user's own admin role.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    // All other collections remain locked until their shared data model is ready.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

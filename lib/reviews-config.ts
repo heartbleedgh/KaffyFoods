@@ -1,12 +1,7 @@
-// Enabled only after the Firebase services and review-specific rules are verified.
-export const reviewConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-};
+import { firebaseConfig } from './firebase-config';
+
+// Keep review uploads separate from the admin login and disabled until Storage is ready.
+export const reviewConfig = firebaseConfig;
 
 export const reviewsConfigured = Boolean(
   reviewConfig.apiKey && reviewConfig.authDomain && reviewConfig.projectId &&
@@ -39,3 +34,4 @@ export function validateReviewFile(file: Pick<File, 'type' | 'size'>, kind: Revi
     : 'Videos must be 50 MB or smaller.';
   return null;
 }
+

@@ -33,7 +33,6 @@ import type {
 const STORAGE_KEY_STATE = 'kaffy_store_state_v1';
 const STORAGE_KEY_BAG = 'kaffy_bag_v1';
 const STORAGE_KEY_ATTR = 'kaffy_attribution_v1';
-const STORAGE_KEY_ADMIN = 'kaffy_admin_auth_v1';
 
 interface SubmitOrderInput {
   idempotencyKey: string;
@@ -59,7 +58,6 @@ interface StoreContextValue {
   isBagOpen: boolean;
   setIsBagOpen: (open: boolean) => void;
   hydrated: boolean;
-  adminAuthenticated: boolean;
   attribution: AttributionData;
   addToBag: (productId: string, quantity?: number, openDrawer?: boolean) => void;
   updateBagQuantity: (productId: string, quantity: number) => void;
@@ -78,8 +76,6 @@ interface StoreContextValue {
     eventName: ConversionEventName,
     meta?: { productId?: string; orderRef?: string; value?: number }
   ) => void;
-  loginAdmin: (passcode: string) => boolean;
-  logoutAdmin: () => void;
   saveProduct: (product: Product) => void;
   duplicateProduct: (productId: string) => void;
   toggleProductStock: (productId: string) => void;
@@ -120,7 +116,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [bag, setBag] = useState<BagItem[]>([]);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [adminAuthenticated, setAdminAuthenticated] = useState(false);
   const [attribution, setAttribution] = useState<AttributionData>(DEFAULT_ATTRIBUTION);
 
   // Hydrate persisted local state on mount without synchronous setState in effect body
@@ -142,10 +137,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             setBag(parsedBag);
           }
         }
-        const savedAdmin = localStorage.getItem(STORAGE_KEY_ADMIN);
-        if (savedAdmin === 'true') {
-          setAdminAuthenticated(true);
-        }
+        // Old demo authentication flags have no authority and are removed.
+        localStorage.removeItem('kaffy_admin_auth_v1');
 
         const urlParams = new URLSearchParams(window.location.search);
         const width = window.innerWidth;
@@ -556,28 +549,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [attribution.deviceType, attribution.utmSource, state.customers]
   );
 
-  const loginAdmin = useCallback((passcode: string) => {
-    if (passcode.trim().toLowerCase() === 'kaffy2026' || passcode.trim() === 'demo') {
-      setAdminAuthenticated(true);
-      try {
-        localStorage.setItem(STORAGE_KEY_ADMIN, 'true');
-      } catch {
-        // ignore
-      }
-      return true;
-    }
-    return false;
-  }, []);
-
-  const logoutAdmin = useCallback(() => {
-    setAdminAuthenticated(false);
-    try {
-      localStorage.removeItem(STORAGE_KEY_ADMIN);
-    } catch {
-      // ignore
-    }
-  }, []);
-
   const saveProduct = useCallback((product: Product) => {
     setState((prev) => {
       const exists = prev.products.some((p) => p.id === product.id);
@@ -871,7 +842,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     isBagOpen,
     setIsBagOpen,
     hydrated,
-    adminAuthenticated,
     attribution,
     addToBag,
     updateBagQuantity,
@@ -881,8 +851,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     trackWhatsAppClick,
     submitEnquiry,
     trackConversion,
-    loginAdmin,
-    logoutAdmin,
     saveProduct,
     duplicateProduct,
     toggleProductStock,
@@ -910,3 +878,4 @@ export function useStore(): StoreContextValue {
   }
   return ctx;
 }
+
