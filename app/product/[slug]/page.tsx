@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { ArrowLeft, Check, Minus, Plus, Share2, ShoppingBag, ChevronDown } from 'lucide-react';
 import { StorefrontShell } from '@/components/StorefrontShell';
 import { ProductArtwork } from '@/components/ProductArtwork';
-import { ProductCard } from '@/components/ProductCard';
 import { useStore } from '@/components/StoreProvider';
 import { formatGhs, getEffectivePrice } from '@/lib/store-logic';
 
@@ -31,11 +30,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
   );
 
   const price = getEffectivePrice(product);
-  const enabledCategories = new Set(state.categories.filter(c => c.enabled).map(c => c.slug));
-  const related = state.products
-    .filter(p => p.status === 'published' && p.id !== product.id && enabledCategories.has(p.categorySlug))
-    .sort((a, b) => Number(b.categorySlug === product.categorySlug) - Number(a.categorySlug === product.categorySlug) || a.displayOrder - b.displayOrder)
-    .slice(0, 3);
   const details = [
     ['Ingredients', product.ingredients],
     ['Storage', product.storageInstructions],
@@ -106,10 +100,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
             )}
           </div>
         </div>
-        {related.length > 0 && <section className="mt-10 sm:mt-14">
-          <h2 className="font-extrabold text-xl sm:text-2xl mb-4">You may also like</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">{related.map(item => <ProductCard key={item.id} product={item} />)}</div>
-        </section>}
       </section>
     </StorefrontShell>
   );

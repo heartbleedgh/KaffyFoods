@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useStore } from './StoreProvider';
@@ -34,8 +35,9 @@ export function SiteHeader() {
       )}
       <header className="sticky top-0 z-40 bg-white border-b border-[#E1E8DF]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-[68px] sm:h-[76px] flex items-center justify-between gap-2 sm:gap-6">
-          <Link href="/" onClick={() => setMenuOpen(false)} className="min-w-0 leading-tight text-[#213A2D] font-extrabold tracking-tight text-base sm:text-xl lg:text-2xl">
-            {state.settings.businessName}
+          <Link href="/" onClick={() => setMenuOpen(false)} className="min-w-0 flex items-center gap-2 sm:gap-3 leading-tight text-[#213A2D] font-extrabold tracking-tight text-sm sm:text-xl lg:text-2xl">
+            <Image src="/assets/kaffy-mark.webp" alt="" width={48} height={48} priority className="w-10 h-10 sm:w-12 sm:h-12 shrink-0 object-contain" />
+            <span className="min-w-0">{state.settings.businessName}</span>
           </Link>
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">
             {links.map(link => (
