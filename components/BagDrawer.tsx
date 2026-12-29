@@ -1,5 +1,7 @@
 'use client';
 
+import { productHref } from '@/lib/catalog';
+
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
@@ -120,11 +122,12 @@ export function BagDrawer() {
                   return (
                     <li key={item.productId} className="py-4 flex gap-4">
                       <Link
-                        href={`/product/${prod.slug}`}
+                        href={productHref(prod)}
                         onClick={() => setIsBagOpen(false)}
                         className="w-20 h-20 shrink-0 rounded-lg overflow-hidden border border-[#E1E8DF]"
                       >
                         <ProductArtwork
+                          imagePath={prod.imagePath}
                           variant={prod.visualVariant}
                           name={prod.name}
                           weightLabel={prod.weightLabel}
@@ -134,7 +137,7 @@ export function BagDrawer() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
                           <Link
-                            href={`/product/${prod.slug}`}
+                            href={productHref(prod)}
                             onClick={() => setIsBagOpen(false)}
                             className="text-sm font-semibold text-[#213A2D] hover:text-[#28513C] truncate"
                           >

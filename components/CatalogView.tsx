@@ -7,6 +7,7 @@ import { ProductCard } from './ProductCard';
 import { ReviewTeaser } from './reviews/ReviewTeaser';
 import { useStore } from './StoreProvider';
 import { getEffectivePrice } from '@/lib/store-logic';
+import { publicCategory } from '@/lib/catalog';
 
 export function CatalogView() {
   const { state, trackConversion } = useStore();
@@ -63,15 +64,19 @@ export function CatalogView() {
         <div className="mb-6 sm:mb-7">
           <div className="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
             <div aria-label="Filter by category" className="flex flex-wrap gap-2">
-              {[{id: 'all', slug: 'all', name: 'All'}, ...categories].map(c => (
-                <button key={c.id} type="button" aria-pressed={category === c.slug}
-                  onClick={() => setCategory(c.slug)}
-                  className={`min-h-10 px-3.5 sm:px-5 py-2 rounded-full border text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${category === c.slug
-                    ? 'bg-[#28513C] border-[#28513C] text-white'
-                    : 'bg-white border-[#E1E8DF] text-[#425748] hover:border-[#91A997]'}`}>
-                  {c.name}
-                </button>
-              ))}
+              {[{id: 'all', slug: 'all', name: 'All'}, ...categories].map(c => {
+                const className = `inline-flex items-center justify-center min-h-10 px-3.5 sm:px-5 rounded-full border text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${category === c.slug
+                  ? 'bg-[#28513C] text-white border-[#28513C]'
+                  : 'bg-white border-[#E1E8DF] text-[#425748] hover:border-[#91A997]'}`;
+                const href = c.slug === 'all' ? '/' : publicCategory(c.slug) ? `/category/${c.slug}` : null;
+                return href ? <a key={c.id} href={href} aria-current={category === c.slug ? 'true' : undefined}
+                  onClick={event => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                    event.preventDefault();
+                    setCategory(c.slug);
+                  }} className={className}>{c.name}</a>
+                  : <button key={c.id} type="button" aria-pressed={category === c.slug} onClick={() => setCategory(c.slug)} className={className}>{c.name}</button>;
+              })}
             </div>
             <div className="flex items-center gap-2 min-w-0">
               <div className="relative flex-1 lg:w-64 min-w-0">

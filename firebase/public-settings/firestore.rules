@@ -1,0 +1,41 @@
+rules_version = '2';
+// Prototype for local tests. MERGE the helpers and publicSettings/socialLinks
+// match into the active project rules. Do not replace other production matches.
+// Assumed data model:
+// publicSettings/socialLinks: only tiktok, instagram, facebook (each string,
+// empty or matching its registered HTTPS platform host, max 500 chars).
+// admins/{uid}: trusted Firebase Console provisioned role (owner/admin), enabled bool.
+// Social links are intentionally public business data; no customer data is stored here.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function socialAuthenticated() { return request.auth != null; }
+    function socialIsOwner(uid) { return socialAuthenticated() && request.auth.uid == uid; }
+    function socialIsAdmin() {
+      return socialAuthenticated() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role in ['owner', 'admin'];
+    }
+    function validSocialUrl(value, pattern) {
+      return value is string && value.size() <= 500 && (value == '' || value.matches(pattern));
+    }
+    function validSocialLinks(data) {
+      return data.keys().hasAll(['tiktok', 'instagram', 'facebook']) &&
+        data.keys().hasOnly(['tiktok', 'instagram', 'facebook']) &&
+        validSocialUrl(data.tiktok, '^https://(www[.]|vm[.]|vt[.])?tiktok[.]com/[^ #]+$') &&
+        validSocialUrl(data.instagram, '^https://(www[.])?instagram[.]com/[^ #]+$') &&
+        validSocialUrl(data.facebook, '^https://((www[.]|m[.])?facebook[.]com|(www[.])?fb[.]com|fb[.]me)/[^ #]+$');
+    }
+    match /admins/{uid} {
+      allow get: if socialIsOwner(uid);
+      allow list, create, update, delete: if false;
+    }
+    match /publicSettings/socialLinks {
+      allow get: if true; // Explicitly public business-profile URLs only.
+      allow list: if false;
+      allow create, update: if socialIsAdmin() && validSocialLinks(request.resource.data);
+      allow delete: if false; // Clear by saving three empty strings.
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

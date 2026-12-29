@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Copy, Plus } from 'lucide-react';
 import { formatGhs } from '@/lib/store-logic';
+import { productSeo } from '@/lib/seo';
 import { useStore } from '@/components/StoreProvider';
 import type { DeliveryZone, Product, ProductStatus, ProductVisualVariant } from '@/lib/types';
 
@@ -22,7 +23,7 @@ export function AdminProductsTab() {
   const openNewProduct = () => {
     setEditing({
       id: `prod-${Date.now()}`,
-      slug: `kaffy-item-${Date.now().toString().slice(-4)}`,
+      slug: '',
       name: '',
       categorySlug: state.categories[0]?.slug || 'shito',
       price: 40,
@@ -47,17 +48,18 @@ export function AdminProductsTab() {
   const handleSaveProduct = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing || !editing.name.trim()) return;
-    const cleanSlug =
-      editing.slug.trim() ||
-      editing.name
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
+    const baseSlug = (editing.slug.trim() || editing.name)
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `kaffy-item-${Date.now()}`;
+    let cleanSlug = baseSlug;
+    let suffix = 2;
+    while (state.products.some(product => product.id !== editing.id && product.slug === cleanSlug)) {
+      cleanSlug = `${baseSlug}-${suffix++}`;
+    }
     saveProduct({
       ...editing,
       slug: cleanSlug,
-      seoTitle: editing.seoTitle || editing.name,
-      seoDescription: editing.seoDescription || editing.description.slice(0, 140),
+      seoTitle: editing.seoTitle.trim() || productSeo({ ...editing, seoTitle: '' }).title,
+      seoDescription: editing.seoDescription.trim() || productSeo({ ...editing, seoDescription: '' }).description,
     });
     setEditing(null);
   };
@@ -79,7 +81,7 @@ export function AdminProductsTab() {
               Products & Stock
             </h2>
             <p className="text-sm text-stone-500">
-              Changes reflect immediately on the public storefront.
+              Product edits are currently stored in this browser. Shared catalogue publishing is not yet connected.
             </p>
           </div>
           <button
@@ -221,6 +223,18 @@ export function AdminProductsTab() {
               </div>
             </div>
 
+            <details className="border border-[#E5E1D8] rounded-lg p-3">
+              <summary className="font-semibold cursor-pointer text-sm">Search engine settings</summary>
+              <div className="space-y-3 pt-3">
+                <label className="block text-xs font-semibold">SEO title
+                  <input value={editing.seoTitle} maxLength={85} onChange={(e) => setEditing({ ...editing, seoTitle: e.target.value })} placeholder={productSeo({ ...editing, seoTitle: '' }).title} className="mt-1 w-full px-3 py-2 bg-[#FAF9F6] border border-[#E5E1D8] rounded-lg" />
+                </label>
+                <label className="block text-xs font-semibold">SEO description
+                  <textarea value={editing.seoDescription} maxLength={160} onChange={(e) => setEditing({ ...editing, seoDescription: e.target.value })} placeholder={productSeo({ ...editing, seoDescription: '' }).description} rows={2} className="mt-1 w-full px-3 py-2 bg-[#FAF9F6] border border-[#E5E1D8] rounded-lg" />
+                </label>
+                <p className="text-xs text-stone-500">Leave blank to generate automatically. These values will apply to public search when the shared catalogue is connected.</p>
+              </div>
+            </details>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="submit"

@@ -1,0 +1,1 @@
+{"firestore":{"rules":"firebase/public-settings/firestore.rules"},"emulators":{"firestore":{"port":8096},"ui":{"enabled":false}}}

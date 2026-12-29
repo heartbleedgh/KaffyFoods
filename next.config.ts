@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async headers() {
+    return ['/admin', '/bag', '/checkout', '/order-confirmation/:path*', '/product-preview/:path*', '/reviews'].map(source => ({
+      source, headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+    }));
+  },
   output: 'standalone',
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {

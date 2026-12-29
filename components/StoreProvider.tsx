@@ -572,6 +572,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         slug: `${source.slug}-copy-${Date.now().toString().slice(-4)}`,
         name: `${source.name} (Copy)`,
         status: 'draft',
+        seoTitle: '',
+        seoDescription: '',
         featured: false,
         displayOrder: prev.products.length + 1,
       };

@@ -1,5 +1,7 @@
 'use client';
 
+import { productHref } from '@/lib/catalog';
+
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { formatGhs, getEffectivePrice } from '@/lib/store-logic';
@@ -17,12 +19,12 @@ export function ProductCard({ product }: ProductCardProps) {
   const quantity = bag.find(item => item.productId === product.id)?.quantity ?? 0;
   const price = getEffectivePrice(product);
   const hasDiscount = price < product.price;
-  const href = '/product/' + product.slug;
+  const href = productHref(product);
 
   return (
     <article className="group min-w-0 flex flex-col overflow-hidden rounded-2xl border border-[#E1E8DF] bg-white transition-colors hover:border-[#A4B9A5]">
       <Link href={href} aria-label={product.name} className="block relative aspect-[5/4] min-h-[122px] sm:aspect-[4/3] w-full overflow-hidden bg-[#F3F1E8]">
-        <ProductArtwork variant={product.visualVariant} name={product.name} weightLabel={product.weightLabel} compact className="h-full w-full" />
+        <ProductArtwork imagePath={product.imagePath} variant={product.visualVariant} name={product.name} weightLabel={product.weightLabel} compact className="h-full w-full" />
         {!product.inStock && <span className="absolute left-2 top-2 rounded-md bg-white px-2 py-1 text-xs font-semibold text-[#8C3D2A]">Out of stock</span>}
       </Link>
       <div className="flex-1 flex flex-col p-3 sm:p-5 gap-2">

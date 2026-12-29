@@ -1,5 +1,7 @@
 'use client';
 
+import { productHref } from '@/lib/catalog';
+
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
@@ -67,10 +69,11 @@ export default function BagPage() {
                 return (
                   <div key={item.productId} className="p-3 sm:p-5 grid grid-cols-[72px_minmax(0,1fr)] sm:flex sm:items-center gap-3">
                     <Link
-                      href={`/product/${product.slug}`}
+                      href={productHref(product)}
                       className="w-[72px] sm:w-24 h-20 shrink-0 rounded-lg overflow-hidden border border-[#E1E8DF]"
                     >
                       <ProductArtwork
+                          imagePath={product.imagePath}
                         variant={product.visualVariant}
                         name={product.name}
                         weightLabel={product.weightLabel}
@@ -80,7 +83,7 @@ export default function BagPage() {
 
                     <div className="flex-1 min-w-0">
                       <Link
-                        href={`/product/${product.slug}`}
+                        href={productHref(product)}
                         className="font-display text-base font-bold text-[#213A2D] hover:text-[#28513C]"
                       >
                         {item.productName}

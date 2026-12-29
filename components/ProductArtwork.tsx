@@ -1,4 +1,6 @@
 import React from 'react';
+import Image from 'next/image';
+import { productImagePath } from '@/lib/catalog';
 import type { ProductVisualVariant } from '@/lib/types';
 
 interface ProductArtworkProps {
@@ -6,6 +8,7 @@ interface ProductArtworkProps {
   name: string;
   weightLabel: string;
   compact?: boolean;
+  imagePath?: string;
   className?: string;
 }
 
@@ -18,8 +21,13 @@ export function ProductArtwork({
   name,
   weightLabel,
   compact = false,
+  imagePath,
   className = '',
 }: ProductArtworkProps) {
+  const photo = productImagePath({ imagePath });
+  if (photo) return <div className={`relative overflow-hidden bg-[#F3F1E8] ${className}`}>
+    <Image src={photo} alt={`${name} - ${weightLabel}`} fill sizes={compact ? '(max-width: 768px) 50vw, 33vw' : '(max-width: 768px) 100vw, 50vw'} className="object-contain" />
+  </div>;
   if (variant === 'shito-small' || variant === 'shito-medium' || variant === 'shito-large') {
     const sizeClasses = compact
       ? variant === 'shito-small'
@@ -43,7 +51,7 @@ export function ProductArtwork({
     return (
       <div
         className={`relative flex items-center justify-center bg-[#F3F1E8] ${compact ? 'p-1.5 sm:p-3' : 'p-6'} select-none overflow-hidden ${className}`}
-        aria-label={`${name} packaging illustration`}
+        role="img" aria-label={`${name} packaging illustration`}
       >
         {/* Subtle studio pedestal shadow */}
         <div
@@ -127,7 +135,7 @@ export function ProductArtwork({
     return (
       <div
         className={`relative flex items-center justify-center bg-[#F3F1E8] ${compact ? 'p-2 sm:p-3' : 'p-6'} select-none overflow-hidden ${className}`}
-        aria-label={`${name} tin illustration`}
+        role="img" aria-label={`${name} tin illustration`}
       >
         <div className="absolute bottom-5 w-32 h-3.5 rounded-full bg-stone-900/12 blur-[2px]" />
         <div className={`relative flex flex-col items-center ${compact ? 'w-[72px] h-[96px] sm:w-24 sm:h-32 lg:w-28 lg:h-40' : 'w-28 h-40'} transition-transform duration-300 group-hover:-translate-y-1`}>
@@ -165,7 +173,7 @@ export function ProductArtwork({
   return (
     <div
       className={`relative flex items-center justify-center bg-[#F3F1E8] ${compact ? 'p-2 sm:p-3' : 'p-6'} select-none overflow-hidden ${className}`}
-      aria-label={`${name} pantry pack illustration`}
+      role="img" aria-label={`${name} pantry pack illustration`}
     >
       <div className="absolute bottom-5 w-32 h-3.5 rounded-full bg-stone-900/12 blur-[2px]" />
       <div className={`relative flex flex-col items-center ${compact ? 'w-[82px] h-[98px] sm:w-28 sm:h-36 lg:w-32 lg:h-40' : 'w-32 h-40'} transition-transform duration-300 group-hover:-translate-y-1`}>

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { formatGhs } from '@/lib/store-logic';
 import { useStore } from '@/components/StoreProvider';
+import { SocialLinksPanel } from './SocialLinksPanel';
 import type { SiteSettings } from '@/lib/types';
 
 export function AdminAnalyticsTab() {
@@ -155,6 +156,8 @@ export function AdminSettingsTab() {
           <span>Reset Demo Data</span>
         </button>
       </div>
+
+      <SocialLinksPanel />
 
       {saved && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">

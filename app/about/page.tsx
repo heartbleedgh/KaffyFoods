@@ -1,13 +1,10 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { StorefrontShell } from '@/components/StorefrontShell';
 
-export const metadata: Metadata = {
-  title: 'About Us',
-  description: 'Founded in Ghana on 8 March 2021, Kaffy Foodz & Spices brings authentic Ghanaian shito, natural spices and pantry foods to everyday meals.',
-};
+export const metadata = pageMetadata('About Us', 'Founded in Ghana on 8 March 2021, Kaffy Foodz & Spices brings authentic Ghanaian shito, natural spices and pantry foods to everyday meals.', '/about');
 
 export default function AboutPage() {
   return (

@@ -39,6 +39,7 @@ export interface Product {
   displayOrder: number;
   inStock: boolean;
   status: ProductStatus;
+  imagePath?: string; // Optional genuine product photograph in public/assets/products.
   seoTitle: string;
   seoDescription: string;
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useStore } from './StoreProvider';
 import { MessageCircle } from 'lucide-react';
+import { SocialLinks } from './SocialLinks';
 
 export function SiteFooter() {
   const { state: { settings } } = useStore();
@@ -19,6 +20,7 @@ export function SiteFooter() {
             </Link>
             {whatsapp && <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#28513C]"><MessageCircle className="w-4 h-4" /> WhatsApp support</a>}
           </div>
+          <SocialLinks />
           <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium">
             <Link href="/about">About</Link>
             <Link href="/contact">Contact</Link>

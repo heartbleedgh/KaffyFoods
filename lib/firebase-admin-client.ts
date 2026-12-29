@@ -1,7 +1,8 @@
 import { getApps, initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { doc, getFirestore, onSnapshot } from 'firebase/firestore';
+import { doc, getFirestore, onSnapshot, getDocFromServer, setDoc } from 'firebase/firestore';
 import { firebaseConfig, adminAuthConfigured } from './firebase-config';
+import { EMPTY_SOCIAL_LINKS, SOCIAL_PLATFORMS, normalizeSocialLink, parseSocialLinks, type SocialLinks } from './social-links';
 import { getEnabledAdminRole, type AdminAccess } from './admin-access';
 
 const APP_NAME = 'kaffy-store-admin';
@@ -105,4 +106,25 @@ export function watchAdminAccess(listener: (access: AdminAccess) => void): () =>
     stopRole?.();
     stopAuth();
   };
+}
+
+
+export async function readManagedSocialLinks(): Promise<SocialLinks> {
+  const snapshot = await getDocFromServer(doc(getFirestore(app()), 'publicSettings', 'socialLinks'));
+  return snapshot.exists() ? parseSocialLinks(snapshot.data()) : { ...EMPTY_SOCIAL_LINKS };
+}
+
+export async function publishSocialLinks(links: SocialLinks): Promise<SocialLinks> {
+  if (!auth().currentUser) throw new Error('Sign in as an administrator first.');
+  const clean = { ...EMPTY_SOCIAL_LINKS };
+  for (const { key, label } of SOCIAL_PLATFORMS) {
+    const url = normalizeSocialLink(key, links[key]);
+    if (url === null) throw new Error(`Enter a valid HTTPS ${label} profile or page link.`);
+    clean[key] = url;
+  }
+  const reference = doc(getFirestore(app()), 'publicSettings', 'socialLinks');
+  await setDoc(reference, clean);
+  const saved = await getDocFromServer(reference);
+  if (!saved.exists()) throw new Error('Could not verify the published links.');
+  return parseSocialLinks(saved.data());
 }

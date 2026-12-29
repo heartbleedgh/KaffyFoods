@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { Menu, ShoppingBag, X, LockKeyhole } from 'lucide-react';
 import { useStore } from './StoreProvider';
 import { INITIAL_STORE_STATE } from '@/lib/seed-data';
 
@@ -22,7 +22,7 @@ export function SiteHeader() {
   const announcement = state.settings.announcementBar.trim();
   const showAnnouncement = state.settings.announcementEnabled && !dismissed && announcement && announcement !== INITIAL_STORE_STATE.settings.announcementBar;
   const isActive = (href: string) => href === '/shop'
-    ? pathname === '/' || pathname === '/shop' || pathname?.startsWith('/category/') || pathname?.startsWith('/product/')
+    ? pathname === '/' || pathname === '/shop' || pathname?.startsWith('/category/') || pathname?.startsWith('/product/') || pathname?.startsWith('/product-preview/')
     : pathname === href;
 
   return (
@@ -47,7 +47,7 @@ export function SiteHeader() {
           </nav>
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button type="button" onClick={() => { setMenuOpen(false); setIsBagOpen(true); }} aria-label={`Open shopping bag (${bagCount} items)`}
-              className="min-h-11 inline-flex items-center gap-2 px-3 sm:px-4 rounded-xl bg-[#E8EFE7] text-[#213A2D] font-semibold text-sm hover:bg-[#DCE8DC] cursor-pointer">
+              className="min-h-11 hidden md:inline-flex items-center gap-2 px-3 sm:px-4 rounded-xl bg-[#E8EFE7] text-[#213A2D] font-semibold text-sm hover:bg-[#DCE8DC] cursor-pointer">
               <ShoppingBag className="w-5 h-5" aria-hidden="true" />
               <span className="hidden sm:inline">Bag</span>
               <span className="rounded-full bg-[#28513C] text-white min-w-6 h-6 px-1.5 flex justify-center items-center text-xs tabular-nums" aria-live="polite">{bagCount}</span>
@@ -62,6 +62,13 @@ export function SiteHeader() {
           <nav aria-label="Mobile navigation" className="md:hidden px-4 pb-3 border-t border-[#E1E8DF] pt-2">
             {links.map(link => <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)}
               className={`flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${isActive(link.href) ? 'bg-[#E8EFE7] text-[#28513C]' : 'text-[#425748]'}`}>{link.label}</Link>)}
+            <Link href="/bag" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#425748]">
+              <ShoppingBag className="w-4 h-4" aria-hidden="true" /> Shopping bag
+              {bagCount > 0 && <span className="ml-auto rounded-full bg-[#28513C] text-white min-w-6 h-6 px-1.5 flex justify-center items-center text-xs">{bagCount}</span>}
+            </Link>
+            <Link href="/admin" onClick={() => setMenuOpen(false)} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-[#657166] border-t border-[#E1E8DF] mt-1 pt-1" aria-label="Administrator login">
+              <LockKeyhole className="w-4 h-4" aria-hidden="true" /> Admin login
+            </Link>
           </nav>
         )}
       </header>

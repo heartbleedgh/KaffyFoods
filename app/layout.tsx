@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/components/StoreProvider';
+import { BRAND, HOME_TITLE, HOME_DESCRIPTION, canonicalOrigin, pageMetadata, organizationSchema } from '@/lib/seo';
+import { SeoJsonLd } from '@/components/SeoJsonLd';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -25,25 +27,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: 'Kaffy Foodz & Spices — Authentic Ghanaian Shito & Spices',
-    template: '%s | Kaffy Foodz & Spices',
-  },
-  description:
-    'Small-batch Ghanaian Shito in three jar sizes, aromatic spice blends, and pantry staples. Order online in seconds and confirm directly on WhatsApp.',
-  openGraph: {
-    title: 'Kaffy Foodz & Spices — Authentic Ghanaian Shito & Spices',
-    description:
-      'Small-batch Ghanaian Shito in three jar sizes, aromatic spice blends, and pantry staples. Order online and confirm on WhatsApp.',
-    type: 'website',
-    locale: 'en_GH',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Kaffy Foodz & Spices — Authentic Ghanaian Shito & Spices',
-    description:
-      'Authentic Ghanaian Shito, spices, and food products delivered across Ghana.',
-  },
+  description: HOME_DESCRIPTION,
+  openGraph: pageMetadata(HOME_TITLE, HOME_DESCRIPTION, '/').openGraph,
+  twitter: pageMetadata(HOME_TITLE, HOME_DESCRIPTION, '/').twitter,
+  metadataBase: new URL(canonicalOrigin()),
+  title: { default: `${HOME_TITLE} | ${BRAND}`, template: `%s | ${BRAND}` },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -54,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${fraunces.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-[#FAF9F6] text-[#1C1917] antialiased" suppressHydrationWarning>
+        <SeoJsonLd data={organizationSchema()} />
         <StoreProvider>{children}</StoreProvider>
       </body>
     </html>
