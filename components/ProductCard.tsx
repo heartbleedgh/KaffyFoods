@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Plus, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { formatGhs, getEffectivePrice } from '@/lib/store-logic';
 import type { Product } from '@/lib/types';
 import { ProductArtwork } from './ProductArtwork';
@@ -13,7 +13,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { addToBag, bag } = useStore();
+  const { bag } = useStore();
   const quantity = bag.find(item => item.productId === product.id)?.quantity ?? 0;
   const price = getEffectivePrice(product);
   const hasDiscount = price < product.price;
@@ -39,12 +39,17 @@ export function ProductCard({ product }: ProductCardProps) {
           <span className="text-[1.05rem] sm:text-xl font-extrabold text-[#213A2D]">{formatGhs(price)}</span>
           {hasDiscount && <span className="text-xs sm:text-sm text-[#777E76] line-through">{formatGhs(product.price)}</span>}
         </div>
-        <button type="button" disabled={!product.inStock} onClick={() => addToBag(product.id, 1, false)}
-          aria-label={product.inStock ? 'Add ' + product.name + ' to bag' : product.name + ' is out of stock'}
-          className="mt-1 min-h-11 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#28513C] text-white text-[13px] sm:text-sm font-semibold transition-colors hover:bg-[#1D3D2D] disabled:bg-[#EDF0EB] disabled:text-[#657166] disabled:cursor-not-allowed cursor-pointer">
-          {product.inStock && <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />}
-          <span>{product.inStock ? 'Add to bag' : 'Unavailable'}</span>
-        </button>
+        {product.inStock ? (
+          <Link href={href} aria-label={'Buy ' + product.name}
+            className="mt-1 min-h-11 w-full inline-flex items-center justify-center rounded-xl bg-[#28513C] text-white text-[13px] sm:text-sm font-semibold transition-colors hover:bg-[#1D3D2D]">
+            Buy
+          </Link>
+        ) : (
+          <button type="button" disabled aria-label={product.name + ' is out of stock'}
+            className="mt-1 min-h-11 w-full inline-flex items-center justify-center rounded-xl bg-[#EDF0EB] text-[#657166] text-[13px] sm:text-sm font-semibold cursor-not-allowed">
+            Unavailable
+          </button>
+        )}
       </div>
     </article>
   );

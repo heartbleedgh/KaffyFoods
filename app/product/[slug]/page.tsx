@@ -1,8 +1,9 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
+import { use, useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Minus, Plus, Share2, ShoppingBag, ChevronDown } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Check, Minus, Plus, Share2, ArrowRight } from 'lucide-react';
 import { StorefrontShell } from '@/components/StorefrontShell';
 import { ProductArtwork } from '@/components/ProductArtwork';
 import { useStore } from '@/components/StoreProvider';
@@ -10,11 +11,41 @@ import { formatGhs, getEffectivePrice } from '@/lib/store-logic';
 
 export default function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const { state, addToBag, trackConversion } = useStore();
-  const [quantity, setQuantity] = useState(1);
+  const router = useRouter();
+  const { state, bag, hydrated, addToBag, updateBagQuantity, trackConversion } = useStore();
+  const [selection, setSelection] = useState<{ slug: string; quantity: number } | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isNavigating, startNavigation] = useTransition();
+  const navigationLock = useRef(false);
 
   const product = state.products.find(p => p.slug === slug && p.status === 'published');
+  const currentQuantity = bag.find(item => item.productId === product?.id)?.quantity ?? 0;
+  // The picker represents the total desired quantity, including any already in the bag.
+  const quantity = selection?.slug === slug ? selection.quantity : Math.max(1, currentQuantity);
+
+  useEffect(() => {
+    if (!isNavigating) navigationLock.current = false;
+  }, [isNavigating]);
+
+  function changeQuantity(amount: number) {
+    setSelection(previous => ({
+      slug,
+      quantity: Math.max(1, (previous?.slug === slug ? previous.quantity : Math.max(1, currentQuantity)) + amount),
+    }));
+  }
+
+  function proceed(destination: '/checkout' | '/shop') {
+    if (!hydrated || !product?.inStock || navigationLock.current || isNavigating) return;
+    navigationLock.current = true;
+
+    // Keep other products untouched; never append the same selection twice.
+    if (quantity > currentQuantity) {
+      addToBag(product.id, quantity - currentQuantity, false);
+    } else if (quantity < currentQuantity) {
+      updateBagQuantity(product.id, quantity);
+    }
+    startNavigation(() => router.push(destination));
+  }
   useEffect(() => {
     if (product) trackConversion('ViewContent', { productId: product.id, value: getEffectivePrice(product) });
   }, [product, trackConversion]);
@@ -78,25 +109,41 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
               <span className="text-2xl sm:text-3xl font-extrabold text-[#213A2D]">{formatGhs(price)}</span>
               {price < product.price && <span className="text-base text-[#777E76] line-through">{formatGhs(product.price)}</span>}
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex rounded-xl border border-[#E1E8DF] bg-white items-center">
-                <button type="button" aria-label="Decrease quantity" disabled={!product.inStock || quantity <= 1} onClick={() => setQuantity(q => Math.max(1, q - 1))} className="w-11 h-12 flex items-center justify-center text-[#28513C] disabled:opacity-40"><Minus className="w-4 h-4" /></button>
-                <span className="min-w-8 text-center text-sm font-semibold tabular-nums">{quantity}</span>
-                <button type="button" aria-label="Increase quantity" disabled={!product.inStock} onClick={() => setQuantity(q => q + 1)} className="w-11 h-12 flex items-center justify-center text-[#28513C] disabled:opacity-40"><Plus className="w-4 h-4" /></button>
-              </div>
-              <button type="button" disabled={!product.inStock} onClick={() => addToBag(product.id, quantity, true)} className="flex-1 min-w-36 min-h-12 px-4 rounded-xl text-sm font-semibold text-white bg-[#28513C] hover:bg-[#1D3D2D] disabled:bg-[#EDF0EB] disabled:text-[#657166] inline-flex items-center justify-center gap-2">
-                <ShoppingBag className="w-4 h-4 shrink-0" />{product.inStock ? 'Add to bag' : 'Out of stock'}
-              </button>
-            </div>
             <p className="text-sm leading-relaxed text-[#425748]">{product.description}</p>
             {product.allergens && <p className="text-sm text-[#425748]"><strong>Allergens:</strong> {product.allergens}</p>}
             {details.length > 0 && (
-              <details className="group rounded-xl border border-[#E1E8DF] bg-white">
-                <summary className="cursor-pointer list-none flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-[#213A2D]">Product details <ChevronDown className="w-4 h-4 group-open:rotate-180" /></summary>
-                <dl className="border-t border-[#E1E8DF] px-4 pb-3 divide-y divide-[#E1E8DF] text-sm">
-                  {details.map(([label,value]) => <div key={label} className="py-3"><dt className="font-semibold">{label}</dt><dd className="mt-1 text-[#657166] leading-relaxed">{value}</dd></div>)}
-                </dl>
-              </details>
+              <dl className="text-sm border-y border-[#E1E8DF] divide-y divide-[#E1E8DF]">
+                {details.map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-[90px_minmax(0,1fr)] sm:grid-cols-[104px_minmax(0,1fr)] gap-3 py-2.5">
+                    <dt className="font-semibold text-[#213A2D]">{label}</dt>
+                    <dd className="text-[#657166] leading-relaxed">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {product.inStock ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <span className="text-sm font-semibold text-[#213A2D]">Quantity</span>
+                    <div className="inline-flex rounded-xl border border-[#E1E8DF] bg-white items-center ml-3">
+                      <button type="button" aria-label="Decrease quantity" disabled={!hydrated || isNavigating || quantity <= 1} onClick={() => changeQuantity(-1)} className="w-11 h-12 flex items-center justify-center text-[#28513C] disabled:opacity-40"><Minus className="w-4 h-4" /></button>
+                      <span className="min-w-8 text-center text-sm font-semibold tabular-nums" aria-live="polite">{quantity}</span>
+                      <button type="button" aria-label="Increase quantity" disabled={!hydrated || isNavigating} onClick={() => changeQuantity(1)} className="w-11 h-12 flex items-center justify-center text-[#28513C] disabled:opacity-40"><Plus className="w-4 h-4" /></button>
+                    </div>
+                    {currentQuantity > 0 && <p className="text-xs text-[#657166]">{currentQuantity} already in your bag</p>}
+                  </div>
+                  {quantity > 1 && <div className="text-right"><p className="text-xs text-[#657166]">Product total</p><p className="text-base font-bold text-[#213A2D]">{formatGhs(price * quantity)}</p></div>}
+                </div>
+                <button type="button" disabled={!hydrated || isNavigating} onClick={() => proceed('/checkout')} className="w-full min-h-12 px-4 rounded-xl text-sm font-semibold text-white bg-[#28513C] hover:bg-[#1D3D2D] disabled:opacity-60 inline-flex items-center justify-center gap-2">
+                  Checkout <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                </button>
+                <button type="button" disabled={!hydrated || isNavigating} onClick={() => proceed('/shop')} className="w-full min-h-12 px-4 rounded-xl text-sm font-semibold text-[#28513C] border border-[#E1E8DF] bg-white hover:bg-[#E8EFE7] disabled:opacity-60">
+                  {currentQuantity > 0 ? 'Save & continue shopping' : 'Add & continue shopping'}
+                </button>
+              </div>
+            ) : (
+              <button type="button" disabled className="w-full min-h-12 px-4 rounded-xl text-sm font-semibold bg-[#EDF0EB] text-[#657166]">Out of stock</button>
             )}
           </div>
         </div>
