@@ -23,7 +23,6 @@ export function CatalogView() {
   const categories = useMemo(() => state.categories
     .filter(c => c.enabled)
     .sort((a, b) => a.displayOrder - b.displayOrder), [state.categories]);
-  const hasShito = categories.some(c => c.slug === 'shito');
   const products = useMemo(() => {
     const enabled = new Set(categories.map(c => c.slug));
     const search = query.trim().toLowerCase();
@@ -49,29 +48,24 @@ export function CatalogView() {
   return (
     <StorefrontShell>
       <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-9 sm:pb-14">
-        <div className="mb-5 sm:mb-7 grid overflow-hidden rounded-[22px] bg-[#213A2D] md:grid-cols-[0.9fr_1.1fr]">
-          <div className="relative aspect-[16/9] overflow-hidden md:order-2 md:aspect-auto md:min-h-[250px] lg:min-h-[330px]">
-            <Image src="/assets/kaffy-shito-hero.webp" alt="Three jars of Kaffy Shito Ghanaian black pepper sauce in different sizes" fill priority unoptimized
-              className="object-cover object-center" />
-          </div>
-          <div className="flex flex-col justify-center bg-[linear-gradient(130deg,#213A2D_0%,#28513C_100%)] px-4 py-4 sm:px-6 md:order-1 md:px-7 md:py-9 lg:px-10">
-            <h1 className="text-[1.65rem] font-extrabold leading-[1.12] tracking-tight text-[#F8FAF3] sm:text-3xl md:text-[2.45rem] lg:text-[3.2rem]">
-              Bring flavour home.
+        <div className="relative isolate mb-5 flex min-h-[224px] items-center overflow-hidden rounded-[20px] bg-[#F5E7D2] sm:mb-7 sm:min-h-[270px] lg:min-h-[325px]">
+          <Image src="/assets/kaffy-shito-editorial.webp" alt="Ghanaian black shito pepper sauce in a ceramic bowl with chillies, ginger and garlic" fill priority unoptimized
+            className="object-cover object-[20%_50%] sm:object-center" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(249,238,219,0.97)_0%,rgba(249,238,219,0.91)_28%,rgba(249,238,219,0.64)_43%,rgba(249,238,219,0)_64%)] md:bg-[linear-gradient(90deg,rgba(249,238,219,0.82)_0%,rgba(249,238,219,0.32)_34%,rgba(249,238,219,0)_58%)]" />
+          <div className="relative z-10 w-[57%] px-4 py-5 sm:w-[53%] sm:px-8 sm:py-8 lg:px-11 lg:py-10">
+            <h1 style={{ fontFamily: 'var(--font-display)' }} className="text-[clamp(1.85rem,7.5vw,2.25rem)] font-semibold leading-[0.99] tracking-[-0.045em] text-[#213A2D] sm:text-[2.75rem] lg:text-[3.6rem]">
+              <span className="block">Big on</span>
+              <span className="block">flavour.</span>
             </h1>
-            <div className="mt-2 flex items-center justify-between gap-3 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-2 md:mt-4 md:flex-col md:items-start md:gap-5">
-              <p className="max-w-[26rem] text-[13px] leading-relaxed text-[#E2EBDD] sm:text-sm md:text-base">
-                Ghanaian shito, spices &amp; food. Order via WhatsApp.
-              </p>
-              <a href={hasShito ? '/category/shito' : '#catalog-products'} onClick={event => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                event.preventDefault();
-                reset();
-                if (hasShito) setCategory('shito');
-                document.getElementById('catalog-products')?.scrollIntoView({ block: 'start' });
-              }} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#DDEBC7] px-3.5 py-2 text-[13px] font-bold text-[#213A2D] transition-colors hover:bg-[#EFF5DF] focus-visible:outline-white! sm:px-5 sm:text-sm">
-                {hasShito ? 'Shop shito' : 'Shop products'} <ArrowRight aria-hidden="true" className="h-4 w-4" />
-              </a>
-            </div>
+            <p className="mt-2.5 max-w-[20rem] text-xs font-medium leading-relaxed text-[#38513C] sm:mt-4 sm:text-base">
+              Ghanaian shito, spices &amp; food.
+            </p>
+            <a href="#catalog-products" onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+              reset();
+            }} className="mt-3.5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#28513C] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D3D2D] sm:mt-5 sm:px-5 sm:text-sm">
+              Shop now <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </a>
           </div>
         </div>
 
